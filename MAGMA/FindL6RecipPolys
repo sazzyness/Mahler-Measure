@@ -1,0 +1,81 @@
+// Working in integer polynomial ring, with variable z
+R<z> := PolynomialRing(IntegerRing());
+
+// Function to find Mahler measure of p
+function FindMM(p)
+    // Find roots
+    roots := Roots(p, ComplexField());
+    // Initialise variables
+    mm := 1;
+    n := 0;
+    // Compute Mahler measure
+    for x in roots do
+        n := Max(1, Abs(x[1]));
+        if x[2] gt 1 then
+            n *:= x[2];
+        end if;
+        mm *:= n;
+    end for;
+    return mm;
+end function;
+
+// Function to find length 6 reciprocal multiple of a given polynomial
+// p: a reciprocal, non-cyclotomic polynomial
+function FindL6RecipPolys(p)
+// Find cyclotomic factors of p
+	p2 := Evaluate(p, -z);
+	p3 := Evaluate(p, z^2);
+	p4 := Evaluate(p, -z^2);
+	p5 := Gcd(p, p2*p3*p4);
+  // Remove cyclotomic factors of p, leaving the non-cyclotomic irreducible
+	min_p := p div p5;
+
+	// Find house and alpha of p
+  g := Roots(p, ComplexField());
+	house := 0;
+	alpha := 0;
+	mm := 0;
+	n := 0;
+	for x in g do
+		n := Abs(x[1]);
+		if n gt house then
+			house := n;
+			alpha := x[1];
+		end if;
+	end for;
+
+	// Compute upper bound for d_1
+  max_d1 := Floor(Log(5)/Log(house));
+	max_d2 := 0;
+	max_d3 := 0;
+
+	// Loop over d_1 and e_1
+  for d1 := 1 to max_d1 do
+		for e1 := -1 to 1 by 2 do
+			// Compute upper bound for d_2
+      max_d2 := Floor((Log(4) - Log(Abs(alpha^d1 + e1)))/Log(house));
+			// Loop over d_2 and e_2
+      for d2 := 0 to max_d2 do
+				for e2 := -1 to 1 by 2 do
+					// Compute upper bound for d_3
+          max_d3 := Floor((Log(3) - Log(Abs(alpha^(d1+d2) + e1*alpha^d2 + e2)))/Log(house));
+					// Loop over d_3 and e_3
+          for d3 := 0 to max_d3 do
+						for e3 := -1 to 1 by 2 do
+              // Generate polynomial
+							n := 2*d1 + 2*d2 + d3;
+							p2 := z^n + e1*z^(n - d1) + e2*z^(n - d1 - d2) + e3*(e2*z^(n-d1-d2-d3) + e1*z^d1 + 1);
+              // If it is a multiple of the irreducible, return polynomial
+							if GCD(min_p, p2) ne 1 then
+								mm := FindMM(p2);
+								print "Short poly: ", p2, ", Mahler measure: ", mm;
+							end if;	
+						end for;
+					end for;
+				end for;
+			end for;
+		end for;
+	end for;
+	return 0;
+end function;
+
