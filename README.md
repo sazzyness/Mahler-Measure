@@ -2,4 +2,4 @@ Here you can find the coded algorithms from the thesis 'On Small Mahler Measures
 
 For a description of what each code does, check out the wiki. For more detail on the theory, check out the thesis.
 
-The majority of the code is written in SageMath, hoever MAGMA and PariGP versions are available for some algorithms.
+The majority of the code is written in SageMath, however, MAGMA and PariGP versions are available for some algorithms.
